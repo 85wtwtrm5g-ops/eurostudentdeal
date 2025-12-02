@@ -1,0 +1,655 @@
+import React, { useState, useMemo } from 'react';
+import { Search, MapPin, Train, Wifi, Landmark, CreditCard, Tag, Globe, ChevronRight, Info, ExternalLink, Menu, X } from 'lucide-react';
+
+// --- MOCK DATA BASED ON RESEARCH ---
+const DEALS_DATA = [
+  // TRANSPORT
+  {
+    id: 1,
+    title: "Ryanair Erasmus Program",
+    provider: "Ryanair & ESN",
+    category: "Transport",
+    country: "Europe-wide",
+    discount: "10% OFF + Free Bag",
+    description: "Erasmus students can get 10% off 4 single flights (or 2 return flights) plus a free 20kg checked-in bag. Requires a valid ESNcard registered on MyRyanair.",
+    tags: ["ESNcard", "Flights", "Travel"],
+    link: "https://www.ryanair.com",
+    featured: true
+  },
+  {
+    id: 2,
+    title: "Interrail Youth Pass",
+    provider: "Eurail/Interrail",
+    category: "Transport",
+    country: "Europe-wide",
+    discount: "25% OFF",
+    description: "Travelers aged 27 and under get a 25% discount on standard adult prices for Global and One Country Passes.",
+    tags: ["Under 27", "Train", "Travel"],
+    link: "https://www.interrail.eu",
+    featured: true
+  },
+  {
+    id: 3,
+    title: "Carte Avantage Jeune",
+    provider: "SNCF",
+    category: "Transport",
+    country: "France",
+    discount: "Capped Prices & 30% OFF",
+    description: "Cost: €49/year. Offers 30% off TGV/Intercités. Caps prices (e.g., max €39 for short trips, €79 for long). Valid for ages 12-27.",
+    tags: ["Under 27", "Train", "France"],
+    link: "https://www.sncf-connect.com",
+    featured: true
+  },
+  {
+    id: 4,
+    title: "Deutschlandsemesterticket",
+    provider: "German Gov",
+    category: "Transport",
+    country: "Germany",
+    discount: "€29.40 / month",
+    description: "A nationwide public transport ticket for students enrolled at German universities. Valid on all local/regional transit (no IC/ICE).",
+    tags: ["University Enrolled", "Transit", "Germany"],
+    link: "https://www.bahn.de",
+    featured: false
+  },
+  {
+    id: 5,
+    title: "Más Renfe Joven",
+    provider: "Renfe",
+    category: "Transport",
+    country: "Spain",
+    discount: "30% OFF AVE",
+    description: "Cost: €50. Get 30% off AVE/Alvia tickets and 25% off Avant/Media Distancia. Valid for ages 14-25.",
+    tags: ["Under 26", "Train", "Spain"],
+    link: "https://www.renfe.com",
+    featured: false
+  },
+  {
+    id: 6,
+    title: "Carta Giovani Nazionale",
+    provider: "Italian Gov",
+    category: "Lifestyle",
+    country: "Italy",
+    discount: "Various Discounts",
+    description: "Free digital card for EU residents in Italy aged 18-35. Access via the IO App. Offers huge discounts on Italo, Trenitalia, hostels, and more.",
+    tags: ["Under 36", "App", "Italy"],
+    link: "https://io.italia.it/",
+    featured: true
+  },
+  {
+    id: 7,
+    title: "16-25 Railcard",
+    provider: "National Rail",
+    category: "Transport",
+    country: "UK",
+    discount: "1/3 OFF Rail Fares",
+    description: "Cost: £30/year. Saves 1/3 on rail fares across Britain. Essential for any student in the UK.",
+    tags: ["Under 26", "Train", "UK"],
+    link: "https://www.railcard.co.uk",
+    featured: false
+  },
+  {
+    id: 16,
+    title: "My BahnCard 25/50",
+    provider: "Deutsche Bahn",
+    category: "Transport",
+    country: "Germany",
+    discount: "Discounted Card Price",
+    description: "Students under 27 can get the BahnCard 25 (25% off flex/saver fares) for ~€39/year instead of the full adult price.",
+    tags: ["Under 27", "Train", "Germany"],
+    link: "https://www.bahn.de",
+    featured: false
+  },
+  {
+    id: 17,
+    title: "NS Dal Voordeel",
+    provider: "NS (Dutch Railways)",
+    category: "Transport",
+    country: "Netherlands",
+    discount: "40% OFF Off-Peak",
+    description: "While students get free travel products, the Dal Voordeel subscription (often €5/mo or less on offer) gives 40% off for friends traveling with you.",
+    tags: ["Train", "Netherlands"],
+    link: "https://www.ns.nl",
+    featured: false
+  },
+  {
+    id: 18,
+    title: "National Express Young Persons",
+    provider: "National Express",
+    category: "Transport",
+    country: "UK",
+    discount: "1/3 OFF Coach",
+    description: "Young Persons Coachcard (16-26) costs £15/year and saves 1/3 on standard fares. Great for airport transfers.",
+    tags: ["Coach", "UK", "Travel"],
+    link: "https://www.nationalexpress.com",
+    featured: false
+  },
+  {
+    id: 19,
+    title: "Omio Student Discount",
+    provider: "Omio",
+    category: "Transport",
+    country: "Europe-wide",
+    discount: "5% OFF",
+    description: "Students can often get a 5% discount code on their first booking via platforms like Student Beans.",
+    tags: ["Travel", "Bus", "Train"],
+    link: "https://www.omio.com",
+    featured: false
+  },
+
+  // CULTURE
+  {
+    id: 8,
+    title: "Free National Museums",
+    provider: "French Gov",
+    category: "Culture",
+    country: "France",
+    discount: "100% FREE",
+    description: "Free admission to permanent collections of national museums (Louvre, Orsay, Versailles, etc.) for EU residents under 26.",
+    tags: ["Under 26", "Museums", "Art"],
+    link: "#",
+    featured: true
+  },
+  {
+    id: 9,
+    title: "State Museums Free Entry",
+    provider: "Spanish Gov",
+    category: "Culture",
+    country: "Spain",
+    discount: "FREE",
+    description: "Many state-owned museums (like Museo del Prado, Reina Sofia) are free for students under 25 with a valid student ID.",
+    tags: ["Under 25", "Student ID", "Art"],
+    link: "#",
+    featured: false
+  },
+  {
+    id: 20,
+    title: "London Theatre Direct",
+    provider: "Various",
+    category: "Culture",
+    country: "UK",
+    discount: "£5-£10 Tickets",
+    description: "Many London theatres (National Theatre, RSC) offer 'Entry Pass' or standby tickets for 16-25s for as low as £5.",
+    tags: ["Theatre", "Arts", "UK"],
+    link: "#",
+    featured: false
+  },
+  
+  // TECH & SERVICES
+  {
+    id: 10,
+    title: "GitHub Student Developer Pack",
+    provider: "GitHub",
+    category: "Tech",
+    country: "Europe-wide",
+    discount: "$100s in Free Tools",
+    description: "Free access to JetBrains, Canva Pro, Namecheap domains, Azure credits, and dozens of other developer tools.",
+    tags: ["Student Email", "Software", "Dev"],
+    link: "https://education.github.com/pack",
+    featured: true
+  },
+  {
+    id: 11,
+    title: "Spotify Premium Student",
+    provider: "Spotify",
+    category: "Tech",
+    country: "Europe-wide",
+    discount: "~50% OFF",
+    description: "Get Premium for half price (around €5.99/mo depending on country) for up to 4 years. Requires SheerID verification.",
+    tags: ["University Enrolled", "Music"],
+    link: "https://www.spotify.com",
+    featured: false
+  },
+  {
+    id: 21,
+    title: "Adobe Creative Cloud",
+    provider: "Adobe",
+    category: "Tech",
+    country: "Europe-wide",
+    discount: "60%+ OFF",
+    description: "Students get the full All Apps plan for ~€19.50/mo instead of €60+. Essential for design/media students.",
+    tags: ["Software", "Design"],
+    link: "https://www.adobe.com",
+    featured: true
+  },
+  {
+    id: 22,
+    title: "Apple Education Pricing",
+    provider: "Apple",
+    category: "Tech",
+    country: "Europe-wide",
+    discount: "~10% OFF + Gift Card",
+    description: "Save on Mac and iPad. During 'Back to School' (July-Oct), usually get a free gift card or AirPods.",
+    tags: ["Hardware", "Laptop"],
+    link: "https://www.apple.com/uk/shop/education-pricing",
+    featured: false
+  },
+  {
+    id: 12,
+    title: "Amazon Prime Student",
+    provider: "Amazon",
+    category: "Shopping",
+    country: "Europe-wide",
+    discount: "6-Month Free Trial",
+    description: "6 months free trial in many EU countries (UK, DE, FR, ES, IT), then 50% off the regular Prime price.",
+    tags: ["Shopping", "Delivery"],
+    link: "https://www.amazon.co.uk/joinstudent",
+    featured: false
+  },
+  {
+    id: 13,
+    title: "UNiDAYS Membership",
+    provider: "UNiDAYS",
+    category: "Lifestyle",
+    country: "Europe-wide",
+    discount: "Access to Brands",
+    description: "The gateway to discounts at Apple, ASOS, Nike, Samsung and more. Requires university email verification.",
+    tags: ["App", "Fashion", "Tech"],
+    link: "https://www.myunidays.com",
+    featured: false
+  },
+  
+  // BANKING & LIFESTYLE
+  {
+    id: 14,
+    title: "Revolut / N26 Standard",
+    provider: "Revolut / N26",
+    category: "Finance",
+    country: "Europe-wide",
+    discount: "Free Accounts",
+    description: "Essential for exchange students. Free standard accounts with excellent exchange rates and no foreign transaction fees.",
+    tags: ["Banking", "Travel"],
+    link: "#",
+    featured: false
+  },
+  {
+    id: 15,
+    title: "FlixBus Student Discount",
+    provider: "FlixBus",
+    category: "Transport",
+    country: "Europe-wide",
+    discount: "10-20% OFF",
+    description: "Get discount codes via ISIC, ESNcard, or UNiDAYS. Reliable bus travel across the entire continent.",
+    tags: ["Bus", "Travel"],
+    link: "https://www.flixbus.com",
+    featured: false
+  },
+  {
+    id: 23,
+    title: "Hostelworld / Generator",
+    provider: "Hostelworld",
+    category: "Lifestyle",
+    country: "Europe-wide",
+    discount: "Student Discounts",
+    description: "Generator Hostels often offer 20% off for ISIC holders. Hostelworld has frequent student promotions.",
+    tags: ["Travel", "Accommodation"],
+    link: "https://www.hostelworld.com",
+    featured: false
+  },
+  {
+    id: 24,
+    title: "ASOS Student",
+    provider: "ASOS",
+    category: "Lifestyle",
+    country: "Europe-wide",
+    discount: "10% OFF",
+    description: "Valid until you graduate. Often boosted to 20% during sales periods. Requires university email verification.",
+    tags: ["Fashion", "Shopping"],
+    link: "https://www.asos.com",
+    featured: false
+  },
+  {
+    id: 25,
+    title: "Too Good To Go",
+    provider: "TGTG App",
+    category: "Lifestyle",
+    country: "Europe-wide",
+    discount: "Food for €3-5",
+    description: "Not student-exclusive, but essential for student budgets. Save 'Magic Bags' of unsold food from cafes/restaurants for cheap.",
+    tags: ["Food", "App", "Sustainability"],
+    link: "https://toogoodtogo.com",
+    featured: false
+  }
+];
+
+const CATEGORIES = [
+  { id: 'All', icon: Globe, label: 'All Deals' },
+  { id: 'Transport', icon: Train, label: 'Transport' },
+  { id: 'Culture', icon: Landmark, label: 'Culture' },
+  { id: 'Tech', icon: Wifi, label: 'Tech & Mobile' },
+  { id: 'Finance', icon: CreditCard, label: 'Banking' },
+  { id: 'Lifestyle', icon: Tag, label: 'Lifestyle' },
+];
+
+const COUNTRIES = ["Europe-wide", "France", "Germany", "Spain", "Italy", "UK", "Netherlands"];
+
+// --- COMPONENTS ---
+
+const DealCard = ({ deal }) => (
+  <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden border border-slate-100 flex flex-col h-full">
+    <div className={`h-2 w-full ${deal.featured ? 'bg-gradient-to-r from-blue-500 to-indigo-600' : 'bg-slate-200'}`} />
+    <div className="p-6 flex-grow flex flex-col">
+      <div className="flex justify-between items-start mb-4">
+        <div>
+          <span className="inline-block px-2 py-1 text-xs font-semibold text-indigo-600 bg-indigo-50 rounded-md mb-2">
+            {deal.category}
+          </span>
+          <h3 className="text-xl font-bold text-slate-800 leading-tight mb-1">{deal.title}</h3>
+          <p className="text-sm text-slate-500 font-medium">{deal.provider} • <span className="text-slate-400">{deal.country}</span></p>
+        </div>
+        <div className="bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm font-bold shadow-sm whitespace-nowrap">
+          {deal.discount}
+        </div>
+      </div>
+      
+      <p className="text-slate-600 text-sm mb-6 flex-grow leading-relaxed">
+        {deal.description}
+      </p>
+
+      <div className="space-y-4 mt-auto">
+        <div className="flex flex-wrap gap-2">
+          {deal.tags.map((tag, idx) => (
+            <span key={idx} className="inline-flex items-center text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded">
+              {tag}
+            </span>
+          ))}
+        </div>
+        
+        <a 
+          href={deal.link} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 px-4 rounded-lg transition-colors duration-200"
+        >
+          View Deal <ExternalLink size={16} />
+        </a>
+      </div>
+    </div>
+  </div>
+);
+
+const Hero = () => (
+  <div className="relative bg-indigo-900 text-white overflow-hidden">
+    <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+    <div className="max-w-6xl mx-auto px-4 py-16 sm:py-24 relative z-10">
+      <div className="max-w-3xl">
+        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6">
+          Student Life in Europe, <span className="text-blue-300">Unlocked.</span>
+        </h1>
+        <p className="text-xl text-blue-100 mb-8 leading-relaxed">
+          Don't just survive your semester abroad—thrive. We aggregate the essential transport hacks, museum passes, and tech discounts every student in Europe needs to know.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <button className="bg-white text-indigo-900 font-bold py-3 px-6 rounded-lg hover:bg-blue-50 transition-colors">
+            Browse All Offers
+          </button>
+          <button className="bg-indigo-800 border border-indigo-700 text-white font-medium py-3 px-6 rounded-lg hover:bg-indigo-700 transition-colors">
+            Survival Guide
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const Navbar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <nav className="bg-white border-b border-slate-200 sticky top-0 z-50">
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="flex justify-between h-16">
+          <div className="flex items-center gap-2">
+            <Globe className="text-indigo-600" size={24} />
+            <span className="font-bold text-xl text-slate-900 tracking-tight">EuroStudent<span className="text-indigo-600">Deals</span></span>
+          </div>
+          
+          <div className="hidden md:flex items-center space-x-8">
+            <a href="#" className="text-slate-600 hover:text-indigo-600 font-medium">Browse</a>
+            <a href="#" className="text-slate-600 hover:text-indigo-600 font-medium">Guides</a>
+            <a href="#" className="text-slate-600 hover:text-indigo-600 font-medium">About</a>
+            <a href="#" className="bg-indigo-600 text-white px-4 py-2 rounded-md font-medium hover:bg-indigo-700 transition-colors">
+              Newsletter
+            </a>
+          </div>
+
+          <div className="md:hidden flex items-center">
+            <button onClick={() => setIsOpen(!isOpen)} className="text-slate-600 hover:text-slate-900">
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Mobile Menu */}
+      {isOpen && (
+        <div className="md:hidden bg-white border-t border-slate-100 py-4 px-4 space-y-4 shadow-lg">
+          <a href="#" className="block text-slate-600 font-medium">Browse</a>
+          <a href="#" className="block text-slate-600 font-medium">Guides</a>
+          <a href="#" className="block text-slate-600 font-medium">About</a>
+        </div>
+      )}
+    </nav>
+  );
+};
+
+const Footer = () => (
+  <footer className="bg-slate-900 text-slate-400 py-12 mt-16">
+    <div className="max-w-6xl mx-auto px-4 grid md:grid-cols-4 gap-8">
+      <div className="col-span-1 md:col-span-2">
+        <div className="flex items-center gap-2 mb-4 text-white">
+          <Globe size={24} />
+          <span className="font-bold text-xl">EuroStudentDeals</span>
+        </div>
+        <p className="text-sm leading-relaxed max-w-xs">
+          The ultimate resource for students studying in Europe. We help you save money on travel, culture, and essentials so you can experience more.
+        </p>
+      </div>
+      <div>
+        <h4 className="text-white font-bold mb-4">Categories</h4>
+        <ul className="space-y-2 text-sm">
+          <li><a href="#" className="hover:text-white transition-colors">Transport</a></li>
+          <li><a href="#" className="hover:text-white transition-colors">Culture & Museums</a></li>
+          <li><a href="#" className="hover:text-white transition-colors">Tech Essentials</a></li>
+          <li><a href="#" className="hover:text-white transition-colors">Banking</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 className="text-white font-bold mb-4">Legal</h4>
+        <ul className="space-y-2 text-sm">
+          <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
+          <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
+          <li><a href="#" className="hover:text-white transition-colors">Cookie Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div className="max-w-6xl mx-auto px-4 mt-12 pt-8 border-t border-slate-800 text-center text-xs">
+      &copy; {new Date().getFullYear()} EuroStudentDeals. Not affiliated with any listed brands.
+    </div>
+  </footer>
+);
+
+export default function App() {
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCountry, setSelectedCountry] = useState('Europe-wide');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Filtering Logic
+  const filteredDeals = useMemo(() => {
+    return DEALS_DATA.filter(deal => {
+      const matchesCategory = selectedCategory === 'All' || deal.category === selectedCategory;
+      // If "Europe-wide" is selected, show Europe-wide deals + deals from specific countries for discoverability
+      // Or strict filtering:
+      const matchesCountry = selectedCountry === 'Europe-wide' 
+        ? true 
+        : (deal.country === selectedCountry || deal.country === 'Europe-wide');
+      
+      const matchesSearch = deal.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                            deal.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            deal.provider.toLowerCase().includes(searchTerm.toLowerCase());
+
+      return matchesCategory && matchesCountry && matchesSearch;
+    });
+  }, [selectedCategory, selectedCountry, searchTerm]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
+      <Navbar />
+      <Hero />
+
+      <main className="max-w-6xl mx-auto px-4 py-12">
+        
+        {/* FILTERS & CONTROLS */}
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-10 -mt-16 relative z-20">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+            
+            {/* Search */}
+            <div className="md:col-span-4 relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <Search className="text-slate-400" size={18} />
+              </div>
+              <input
+                type="text"
+                placeholder="Search deals (e.g. 'Train', 'Spotify')..."
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+
+            {/* Country Selector */}
+            <div className="md:col-span-3 relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <MapPin className="text-slate-400" size={18} />
+              </div>
+              <select
+                className="w-full pl-10 pr-8 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer transition-all"
+                value={selectedCountry}
+                onChange={(e) => setSelectedCountry(e.target.value)}
+              >
+                {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                <ChevronRight className="text-slate-400 rotate-90" size={16} />
+              </div>
+            </div>
+
+            {/* Category Chips - Desktop: Row, Mobile: Horizontal Scroll */}
+            <div className="md:col-span-5 flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
+                    selectedCategory === cat.id
+                      ? 'bg-indigo-600 text-white shadow-md transform scale-105'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  <cat.icon size={16} />
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* RESULTS HEADER */}
+        <div className="flex items-center justify-between mb-8">
+          <h2 className="text-2xl font-bold text-slate-800">
+            {selectedCountry === 'Europe-wide' ? 'Top Picks Across Europe' : `Best Deals in ${selectedCountry}`}
+          </h2>
+          <span className="text-slate-500 font-medium bg-slate-100 px-3 py-1 rounded-full text-sm">
+            {filteredDeals.length} Offers Found
+          </span>
+        </div>
+
+        {/* CARDS GRID */}
+        {filteredDeals.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredDeals.map(deal => (
+              <DealCard key={deal.id} deal={deal} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20 bg-white rounded-xl border border-dashed border-slate-300">
+            <Info className="mx-auto h-12 w-12 text-slate-300 mb-4" />
+            <h3 className="text-lg font-medium text-slate-900">No deals found matching your filters</h3>
+            <p className="text-slate-500 mt-2">Try changing the category or country to see more results.</p>
+            <button 
+              onClick={() => {setSelectedCategory('All'); setSelectedCountry('Europe-wide'); setSearchTerm('');}}
+              className="mt-6 text-indigo-600 font-medium hover:text-indigo-800"
+            >
+              Clear all filters
+            </button>
+          </div>
+        )}
+        
+        {/* EDUCATIONAL SECTION (SEO CONTENT) */}
+        <div className="mt-20 border-t border-slate-200 pt-16">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="text-3xl font-bold text-slate-900 mb-6">Before you pay full price...</h2>
+              <div className="space-y-6">
+                <div className="flex gap-4">
+                  <div className="bg-blue-100 p-3 rounded-lg h-fit text-blue-600">
+                    <CreditCard size={24} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg text-slate-800">Get an ISIC Card</h3>
+                    <p className="text-slate-600 text-sm mt-1">
+                      The International Student Identity Card is the only globally recognized proof of student status. It unlocks discounts at FlixBus, Generator Hostels, and thousands of museums.
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="flex gap-4">
+                  <div className="bg-green-100 p-3 rounded-lg h-fit text-green-600">
+                    <Train size={24} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg text-slate-800">Check National Rail Cards</h3>
+                    <p className="text-slate-600 text-sm mt-1">
+                      Almost every EU country has a youth rail card. France has <em>Carte Avantage Jeune</em>, UK has <em>16-25 Railcard</em>, Spain has <em>Más Renfe Joven</em>. These pay for themselves in 1-2 trips.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <div className="bg-purple-100 p-3 rounded-lg h-fit text-purple-600">
+                    <Landmark size={24} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg text-slate-800">Museums are Free (Often)</h3>
+                    <p className="text-slate-600 text-sm mt-1">
+                      If you are under 26 and an EU resident (student visa counts!), you get free entry to national museums in France. Italy offers €2 entry. Always ask at the ticket counter!
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="bg-indigo-50 rounded-2xl p-8 border border-indigo-100">
+              <h3 className="font-bold text-xl text-indigo-900 mb-4">Did you know?</h3>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-3">
+                  <span className="bg-indigo-200 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">1</span>
+                  <p className="text-indigo-800 text-sm"><strong>Erasmus students</strong> can get 10% off 4 Ryanair flights + free luggage. You must register your ESNcard first.</p>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="bg-indigo-200 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">2</span>
+                  <p className="text-indigo-800 text-sm"><strong>Germany</strong> has a nationwide student transit ticket (Deutschlandsemesterticket) for about €29/month, valid on all local buses and trains.</p>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="bg-indigo-200 text-indigo-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">3</span>
+                  <p className="text-indigo-800 text-sm"><strong>Spain's</strong> high-speed trains (AVE) are 30% cheaper if you buy the €50 "Más Renfe Joven" card.</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
